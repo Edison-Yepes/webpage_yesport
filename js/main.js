@@ -22,7 +22,10 @@ const PRODUCT_IMAGES = {
   cuellos: [],
 };
 
-const CONTACT_EMAIL = 'contacto@yesport.com';
+const CONTACT_EMAIL = 'edisonjavi@gmail.com';
+
+// Formspree: reemplaza con tu Form ID (lo ves en https://formspree.io/ después de crear un formulario)
+const FORMSPREE_FORM_ID = 'YOUR_FORMSPREE_FORM_ID';
 
 function initLang() {
   const lang = getLang();
@@ -95,17 +98,53 @@ function initLangToggle() {
 
 function initContactForm() {
   const form = document.getElementById('contact-form');
-  if (!form) return;
-  form.addEventListener('submit', (e) => {
+  const submitBtn = document.getElementById('contact-submit');
+  const msgEl = document.getElementById('contact-form-msg');
+  if (!form || !submitBtn || !msgEl) return;
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = (form.querySelector('#contact-name') || {}).value || '';
     const email = (form.querySelector('#contact-email') || {}).value || '';
     const message = (form.querySelector('#contact-message') || {}).value || '';
-    const subject = encodeURIComponent('Contacto YESPORT - ' + name);
-    const body = encodeURIComponent(
-      'Nombre: ' + name + '\nEmail: ' + email + '\n\nMensaje:\n' + message
-    );
-    window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
+
+    if (!FORMSPREE_FORM_ID || FORMSPREE_FORM_ID === 'YOUR_FORMSPREE_FORM_ID') {
+      msgEl.hidden = false;
+      msgEl.className = 'contact-form-msg contact-form-msg--error';
+      msgEl.textContent = getLang() === 'es' ? 'Configura FORMSPREE_FORM_ID en js/main.js' : 'Set FORMSPREE_FORM_ID in js/main.js';
+      return;
+    }
+
+    msgEl.hidden = true;
+    const origLabel = submitBtn.textContent;
+    submitBtn.textContent = (typeof translations !== 'undefined' && translations[getLang()]) ? translations[getLang()].contact.sending : 'Sending…';
+    submitBtn.disabled = true;
+
+    try {
+      const body = new FormData(form);
+      const res = await fetch('https://formspree.io/f/' + FORMSPREE_FORM_ID, {
+        method: 'POST',
+        body,
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        msgEl.className = 'contact-form-msg contact-form-msg--success';
+        msgEl.textContent = getLang() === 'es' ? 'Mensaje enviado. ¡Gracias!' : 'Message sent. Thank you!';
+        msgEl.hidden = false;
+        form.reset();
+      } else {
+        throw new Error('Formspree error');
+      }
+    } catch (err) {
+      msgEl.className = 'contact-form-msg contact-form-msg--error';
+      msgEl.textContent = getLang() === 'es'
+        ? 'No se pudo enviar. Intenta de nuevo o escríbenos por correo.'
+        : 'Could not send. Please try again or email us directly.';
+      msgEl.hidden = false;
+    } finally {
+      submitBtn.textContent = origLabel;
+      submitBtn.disabled = false;
+    }
   });
 }
 

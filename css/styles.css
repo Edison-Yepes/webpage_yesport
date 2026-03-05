@@ -287,6 +287,13 @@ button { font: inherit; cursor: pointer; }
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
+.contact-form-msg {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+}
+.contact-form-msg--success { color: #059669; }
+.contact-form-msg--error { color: #dc2626; }
+.contact-form .btn:disabled { opacity: 0.7; cursor: not-allowed; }
 .contact-location {
   text-align: center;
   padding: 1.5rem;

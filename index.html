@@ -76,7 +76,8 @@
               <span data-i18n="contact.message">Mensaje</span>
               <textarea id="contact-message" name="message" rows="4" required data-i18n-placeholder="contact.message" placeholder=""></textarea>
             </label>
-            <button type="submit" class="btn btn-primary" data-i18n="contact.send">Enviar</button>
+            <button type="submit" class="btn btn-primary" id="contact-submit" data-i18n="contact.send">Enviar</button>
+            <p id="contact-form-msg" class="contact-form-msg" role="status" aria-live="polite" hidden></p>
           </form>
         </div>
         <div class="contact-location">

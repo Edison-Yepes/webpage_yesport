@@ -25,7 +25,7 @@ const PRODUCT_IMAGES = {
 const CONTACT_EMAIL = 'edisonjavi@gmail.com';
 
 // Formspree: reemplaza con tu Form ID (lo ves en https://formspree.io/ después de crear un formulario)
-const FORMSPREE_FORM_ID = 'YOUR_FORMSPREE_FORM_ID';
+const FORMSPREE_FORM_ID = 'xreyzgoz';
 
 function initLang() {
   const lang = getLang();

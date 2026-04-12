@@ -35,6 +35,34 @@ const PRODUCTS_BY_CATEGORY = {
       },
       { image: 'unnamed.jpg', specs: { es: [], en: [] } },
       { image: 'unnamed2.jpg', specs: { es: [], en: [] } },
+      {
+        image: 'WhatsApp Image 2026-03-16 at 10.32.32 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-01 at 12.02.13 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-08 at 6.25.56 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-08 at 6.29.12 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-08 at 6.31.22 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-08 at 6.31.51 PM.jpeg',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'WhatsApp Image 2026-04-12 at 10.48.41 AM.jpeg',
+        specs: { es: [], en: [] },
+      },
     ],
   },
   punos: {
@@ -120,7 +148,8 @@ function openProductModal(category, itemIndex) {
   if (!dlg || !imgEl || !listEl) return;
 
   productModalContext = { category, itemIndex };
-  const src = 'images/' + cfg.imageFolder + '/' + item.image;
+  const src =
+    'images/' + cfg.imageFolder + '/' + encodeURIComponent(item.image);
   imgEl.src = src;
   const pt = getProductTranslations();
   const catLabel = pt[category] || category;
@@ -211,7 +240,8 @@ function renderProductGrid(category) {
       pt.viewDetails + ': ' + categoryLabel + ', ' + (index + 1),
     );
     const img = document.createElement('img');
-    img.src = 'images/' + cfg.imageFolder + '/' + item.image;
+    img.src =
+      'images/' + cfg.imageFolder + '/' + encodeURIComponent(item.image);
     img.alt = '';
     img.loading = 'lazy';
     btn.appendChild(img);

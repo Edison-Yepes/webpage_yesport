@@ -96,6 +96,22 @@
     </div>
   </footer>
 
+  <dialog id="product-dialog" class="product-dialog" aria-labelledby="product-dialog-title">
+    <div class="product-dialog__panel">
+      <button type="button" class="product-dialog__close" id="product-dialog-close">&times;</button>
+      <h2 id="product-dialog-title" class="product-dialog__title"></h2>
+      <div class="product-dialog__body">
+        <div class="product-dialog__media">
+          <img id="product-dialog-img" src="" alt="">
+        </div>
+        <div class="product-dialog__details">
+          <h3 id="product-dialog-specs-heading" class="product-dialog__specs-title"></h3>
+          <ul id="product-dialog-specs" class="product-dialog__specs-list"></ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
 </body>

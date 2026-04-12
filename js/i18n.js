@@ -24,6 +24,11 @@ const translations = {
       punos: 'Cuffs',
       cuellos: 'Collars',
       comingSoon: 'Coming soon',
+      modalTitle: 'Product details',
+      closeModal: 'Close',
+      specsHeading: 'Features',
+      noSpecs: 'Contact us for specifications, sizes, and available colors.',
+      viewDetails: 'View details',
     },
     contact: {
       title: 'Contact',
@@ -63,6 +68,11 @@ const translations = {
       punos: 'Puños',
       cuellos: 'Cuellos',
       comingSoon: 'Próximamente',
+      modalTitle: 'Detalles del producto',
+      closeModal: 'Cerrar',
+      specsHeading: 'Características',
+      noSpecs: 'Consulta con nosotros medidas, tallas y colores disponibles.',
+      viewDetails: 'Ver detalles',
     },
     contact: {
       title: 'Contacto',

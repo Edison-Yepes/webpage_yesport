@@ -2,24 +2,54 @@
  * YESPORT - Main script: language, menu, contact form, product grids
  */
 
-const PRODUCT_IMAGES = {
-  blusas: [
-    '24d4aa1b-314c-4757-a0c5-9e6c4948276b.png',
-    'c28eb042-038c-4b4c-a287-b6cbc8dfdf33.png',
-    'cdcafc72-c094-4c0a-95ea-3d673e2001a0.png',
-    'daa8629e-86e2-422e-acf3-00f354dfdefc.png',
-    'e0c1553c-94c7-4d5d-a3dd-b1ce9f906ca6.png',
-    'e454aef6-626e-4345-bf21-dc63d9bf37d5.png',
-    'unnamed.jpg',
-    'unnamed2.jpg',
-  ],
-  punos: [
-    'unnamed3.jpg',
-    'unnamed4.jpg',
-    'unnamed5.jpg',
-    'unnamed6.jpg',
-  ],
-  cuellos: [],
+const PRODUCTS_BY_CATEGORY = {
+  blusas: {
+    imageFolder: 'blusas',
+    items: [
+      {
+        image: '24d4aa1b-314c-4757-a0c5-9e6c4948276b.png',
+        specs: {
+          es: ['Tejido de punto', 'Tallas y colores bajo consulta'],
+          en: ['Knit fabric', 'Sizes and colors on request'],
+        },
+      },
+      {
+        image: 'c28eb042-038c-4b4c-a287-b6cbc8dfdf33.png',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'cdcafc72-c094-4c0a-95ea-3d673e2001a0.png',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'daa8629e-86e2-422e-acf3-00f354dfdefc.png',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'e0c1553c-94c7-4d5d-a3dd-b1ce9f906ca6.png',
+        specs: { es: [], en: [] },
+      },
+      {
+        image: 'e454aef6-626e-4345-bf21-dc63d9bf37d5.png',
+        specs: { es: [], en: [] },
+      },
+      { image: 'unnamed.jpg', specs: { es: [], en: [] } },
+      { image: 'unnamed2.jpg', specs: { es: [], en: [] } },
+    ],
+  },
+  punos: {
+    imageFolder: 'puños',
+    items: [
+      { image: 'unnamed3.jpg', specs: { es: [], en: [] } },
+      { image: 'unnamed4.jpg', specs: { es: [], en: [] } },
+      { image: 'unnamed5.jpg', specs: { es: [], en: [] } },
+      { image: 'unnamed6.jpg', specs: { es: [], en: [] } },
+    ],
+  },
+  cuellos: {
+    imageFolder: 'cuellos',
+    items: [],
+  },
 };
 
 const CONTACT_EMAIL = 'edisonjavi@gmail.com';
@@ -27,15 +57,132 @@ const CONTACT_EMAIL = 'edisonjavi@gmail.com';
 // Formspree: reemplaza con tu Form ID (lo ves en https://formspree.io/ después de crear un formulario)
 const FORMSPREE_FORM_ID = 'xreyzgoz';
 
+/** @type {{ category: string, itemIndex: number } | null} */
+let productModalContext = null;
+
+function getProductTranslations() {
+  const lang = getLang();
+  const t = typeof translations !== 'undefined' && translations[lang]
+    ? translations[lang].products
+    : null;
+  return t || {
+    comingSoon: 'Próximamente',
+    modalTitle: 'Detalles del producto',
+    closeModal: 'Cerrar',
+    specsHeading: 'Características',
+    noSpecs: 'Consulta con nosotros medidas, tallas y colores disponibles.',
+    viewDetails: 'Ver detalles',
+    blusas: 'Blusas',
+    punos: 'Puños',
+    cuellos: 'Cuellos',
+  };
+}
+
+function applyProductDialogChrome() {
+  const dlg = document.getElementById('product-dialog');
+  const titleEl = document.getElementById('product-dialog-title');
+  const specsHeading = document.getElementById('product-dialog-specs-heading');
+  const closeBtn = document.getElementById('product-dialog-close');
+  if (!dlg || !titleEl || !specsHeading || !closeBtn) return;
+  const pt = getProductTranslations();
+  titleEl.textContent = pt.modalTitle;
+  specsHeading.textContent = pt.specsHeading;
+  closeBtn.setAttribute('aria-label', pt.closeModal);
+  closeBtn.textContent = '\u00d7';
+}
+
+function fillProductDialogSpecsList(listEl, item) {
+  const lang = getLang();
+  const pt = getProductTranslations();
+  const lines = (item.specs && item.specs[lang]) || [];
+  listEl.innerHTML = '';
+  if (lines.length) {
+    lines.forEach((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      listEl.appendChild(li);
+    });
+  } else {
+    const li = document.createElement('li');
+    li.className = 'product-dialog__specs-empty';
+    li.textContent = pt.noSpecs;
+    listEl.appendChild(li);
+  }
+}
+
+function openProductModal(category, itemIndex) {
+  const cfg = PRODUCTS_BY_CATEGORY[category];
+  if (!cfg || !cfg.items[itemIndex]) return;
+  const item = cfg.items[itemIndex];
+  const dlg = document.getElementById('product-dialog');
+  const imgEl = document.getElementById('product-dialog-img');
+  const listEl = document.getElementById('product-dialog-specs');
+  if (!dlg || !imgEl || !listEl) return;
+
+  productModalContext = { category, itemIndex };
+  const src = 'images/' + cfg.imageFolder + '/' + item.image;
+  imgEl.src = src;
+  const pt = getProductTranslations();
+  const catLabel = pt[category] || category;
+  imgEl.alt = catLabel + ' — ' + item.image;
+
+  applyProductDialogChrome();
+  fillProductDialogSpecsList(listEl, item);
+
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  }
+}
+
+function refreshProductModalIfOpen() {
+  const dlg = document.getElementById('product-dialog');
+  if (!dlg || !productModalContext || !dlg.open) return;
+  const cfg = PRODUCTS_BY_CATEGORY[productModalContext.category];
+  const item = cfg && cfg.items[productModalContext.itemIndex];
+  if (!item) return;
+  const imgEl = document.getElementById('product-dialog-img');
+  const listEl = document.getElementById('product-dialog-specs');
+  if (!imgEl || !listEl) return;
+
+  applyProductDialogChrome();
+  const pt = getProductTranslations();
+  const catLabel = pt[productModalContext.category] || productModalContext.category;
+  imgEl.alt = catLabel + ' — ' + item.image;
+  fillProductDialogSpecsList(listEl, item);
+}
+
+function initProductDialog() {
+  const dlg = document.getElementById('product-dialog');
+  const closeBtn = document.getElementById('product-dialog-close');
+  if (!dlg || !closeBtn) return;
+
+  closeBtn.addEventListener('click', () => {
+    dlg.close();
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+  dlg.addEventListener('close', () => {
+    productModalContext = null;
+    const imgEl = document.getElementById('product-dialog-img');
+    if (imgEl) {
+      imgEl.src = '';
+      imgEl.alt = '';
+    }
+  });
+}
+
 function initLang() {
   const lang = getLang();
   document.documentElement.lang = lang;
   applyTranslations(lang);
 }
 
-function renderProductGrid(category, imageFolder, images) {
+function renderProductGrid(category) {
   const grid = document.getElementById('product-grid-' + category);
   if (!grid) return;
+  const cfg = PRODUCTS_BY_CATEGORY[category];
+  const images = cfg ? cfg.items : [];
   grid.classList.remove('product-grid--empty');
   grid.innerHTML = '';
   if (!images.length) {
@@ -50,24 +197,40 @@ function renderProductGrid(category, imageFolder, images) {
     grid.appendChild(p);
     return;
   }
-  images.forEach((filename) => {
+  const pt = getProductTranslations();
+  const categoryLabel = pt[category] || category;
+  images.forEach((item, index) => {
     const li = document.createElement('li');
     li.className = 'product-card';
     li.setAttribute('role', 'listitem');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'product-card__trigger';
+    btn.setAttribute(
+      'aria-label',
+      pt.viewDetails + ': ' + categoryLabel + ', ' + (index + 1),
+    );
     const img = document.createElement('img');
-    img.src = 'images/' + imageFolder + '/' + filename;
-    img.alt = category + ' - ' + filename;
+    img.src = 'images/' + cfg.imageFolder + '/' + item.image;
+    img.alt = '';
     img.loading = 'lazy';
-    li.appendChild(img);
+    btn.appendChild(img);
+    btn.addEventListener('click', () => openProductModal(category, index));
+    li.appendChild(btn);
     grid.appendChild(li);
   });
 }
 
 function initProductGrids() {
-  renderProductGrid('blusas', 'blusas', PRODUCT_IMAGES.blusas);
-  renderProductGrid('punos', 'puños', PRODUCT_IMAGES.punos);
-  renderProductGrid('cuellos', 'cuellos', PRODUCT_IMAGES.cuellos);
+  renderProductGrid('blusas');
+  renderProductGrid('punos');
+  renderProductGrid('cuellos');
 }
+
+window.onLangChange = function onLangChange() {
+  initProductGrids();
+  refreshProductModalIfOpen();
+};
 
 function initMenu() {
   const header = document.querySelector('.header');
@@ -156,6 +319,8 @@ function initYear() {
 document.addEventListener('DOMContentLoaded', () => {
   initLang();
   initLangToggle();
+  initProductDialog();
+  applyProductDialogChrome();
   initProductGrids();
   initMenu();
   initContactForm();
